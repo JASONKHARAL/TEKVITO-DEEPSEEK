@@ -35,6 +35,8 @@ require __DIR__ . '/../controllers/TalentRequestController.php';
 require __DIR__ . '/../services/EmailService.php';
 require __DIR__ . '/../models/EmailVerification.php';
 require __DIR__ . '/../controllers/EmailVerificationController.php';
+require_once __DIR__ . '/../models/EmployerEmailVerification.php';
+require_once __DIR__ . '/../controllers/EmployerEmailVerificationController.php';
 
 // ---- CORS ----
 $allowedOrigin = env('CORS_ALLOWED_ORIGIN', 'http://localhost:5173');
@@ -49,9 +51,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
 }
 
 // ---- JSON helpers ----
-function json_out(mixed $data, int $status = 200): void
+function json_out(mixed $data, ?int $status = null): void
 {
-    http_response_code($status);
+    if ($status !== null) {
+        http_response_code($status);
+    }
+
     header('Content-Type: application/json; charset=utf-8');
     echo json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
     exit;

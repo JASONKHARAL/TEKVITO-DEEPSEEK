@@ -25,6 +25,8 @@ import ProtectedRoute from '../components/ProtectedRoute.jsx'
 import ForgotPassword from '../pages/ForgotPassword.jsx'
 import ResetPassword from '../pages/ResetPassword.jsx'
 import VerifyEmail from '../pages/VerifyEmail.jsx'
+import VerifyEmployerEmail from '../pages/VerifyEmployerEmail.jsx'
+import ChangePassword from '../pages/ChangePassword.jsx'
 export default function AppRoutes() {
   return (
     <Routes>
@@ -41,9 +43,9 @@ export default function AppRoutes() {
       <Route path="/applications" element={<ProtectedRoute roles={['candidate']}><Applications /></ProtectedRoute>} />
       <Route path="/applications/:id" element={<ProtectedRoute roles={['candidate']}><ApplicationDetail /></ProtectedRoute>} />
       <Route path="/saved-jobs" element={<ProtectedRoute roles={['candidate']}><SavedJobs /></ProtectedRoute>} />
-      <Route path="/my-jobs" element={<ProtectedRoute roles={['employer','recruiter','admin']}><MyJobs /></ProtectedRoute>} />
-      <Route path="/my-jobs/new" element={<ProtectedRoute roles={['employer','recruiter','admin']}><NewJob /></ProtectedRoute>} />
-      <Route path="/my-jobs/:id/edit" element={<ProtectedRoute roles={['employer','recruiter','admin']}><EditJob /></ProtectedRoute>} />
+      <Route path="/my-jobs" element={<ProtectedRoute roles={['employer','recruiter','admin','super_admin']}><MyJobs /></ProtectedRoute>} />
+      <Route path="/my-jobs/new" element={<ProtectedRoute roles={['employer','recruiter','admin','super_admin']}><NewJob /></ProtectedRoute>} />
+      <Route path="/my-jobs/:id/edit" element={<ProtectedRoute roles={['employer','recruiter','admin','super_admin']}><EditJob /></ProtectedRoute>} />
       <Route path="/my-jobs/:id/versions" element={<ProtectedRoute roles={['employer','recruiter','admin']}><JobVersions /></ProtectedRoute>} />
       <Route path="/received-applications" element={<ProtectedRoute roles={['employer','recruiter','admin']}><ReceivedApplications /></ProtectedRoute>} />
       <Route path="/received-applications/:id" element={<ProtectedRoute roles={['employer','recruiter','admin']}><ReceivedApplicationDetail /></ProtectedRoute>} />
@@ -53,6 +55,8 @@ export default function AppRoutes() {
       <Route path="/forgot-password" element={<ForgotPassword />} />
       <Route path="/reset-password" element={<ResetPassword />} />
       <Route path="/verify-email" element={<VerifyEmail />} />
+      <Route path="/verify-employer-email" element={<VerifyEmployerEmail />} />
+      <Route path="/change-password" element={<ProtectedRoute><ChangePassword /></ProtectedRoute>} />
     </Routes>
   )
 }

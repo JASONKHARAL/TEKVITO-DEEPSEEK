@@ -19,8 +19,10 @@ return [
    // ---- Auth ----
 ['POST', '/auth/login',           fn() => AuthController::login()],
 ['POST', '/auth/register',        fn() => AuthController::register()],
+['POST', '/auth/registration-status', fn() => AuthController::registrationStatus()],
 ['POST', '/auth/forgot-password', fn() => AuthController::forgotPassword()],
 ['POST', '/auth/reset-password',  fn() => AuthController::resetPassword()],
+['POST', '/auth/change-password', fn() => AuthController::changePassword()],
 ['GET',  '/auth/me',               fn() => AuthController::me()],
 
     // ---- Jobs ----
@@ -95,6 +97,8 @@ return [
 
     // ---- Talent requests ----
     ['POST', '/hire-request',                  fn() => TalentRequestController::submit()],
+    ['POST', '/hire-request/verify-email', fn() => EmployerEmailVerificationController::submit()],
+    ['GET', '/hire-request/confirm-email', fn() => EmployerEmailVerificationController::confirm()],
     ['GET',  '/admin/talent-requests',         fn() => TalentRequestController::index()],
     ['GET',  '/admin/talent-requests/{id}',    fn($id) => TalentRequestController::show((int) $id)],
     ['PATCH','/admin/talent-requests/{id}/status', fn($id) => TalentRequestController::updateStatus((int) $id)],

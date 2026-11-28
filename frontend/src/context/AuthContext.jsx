@@ -1,3 +1,4 @@
+
 import { createContext, useContext, useEffect, useState } from 'react'
 import api from '../api/client.js'
 
@@ -9,10 +10,12 @@ export function AuthProvider({ children }) {
 
   useEffect(() => {
     const token = localStorage.getItem('tekvito_token')
+
     if (!token) {
       setLoading(false)
       return
     }
+
     api.get('/auth/me')
       .then((res) => setUser(res.data.user))
       .catch(() => {
@@ -24,16 +27,19 @@ export function AuthProvider({ children }) {
 
   const login = async (email, password) => {
     const res = await api.post('/auth/login', { email, password })
+
     localStorage.setItem('tekvito_token', res.data.token)
     setUser(res.data.user)
+
     return res.data.user
   }
 
   const register = async (payload) => {
     const res = await api.post('/auth/register', payload)
-    localStorage.setItem('tekvito_token', res.data.token)
-    setUser(res.data.user)
-    return res.data.user
+
+    // Registration does NOT log the user in.
+    // Return the temporary verification status token.
+    return res.data
   }
 
   const logout = () => {
@@ -42,7 +48,9 @@ export function AuthProvider({ children }) {
   }
 
   return (
-    <AuthContext.Provider value={{ user, loading, login, register, logout }}>
+    <AuthContext.Provider
+      value={{ user, loading, login, register, logout }}
+    >
       {children}
     </AuthContext.Provider>
   )

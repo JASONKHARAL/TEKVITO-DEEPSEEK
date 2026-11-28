@@ -96,4 +96,52 @@ HTML;
 
         file_put_contents($dir . '/emails.log', $entry, FILE_APPEND);
     }
+
+public static function sendEmployerVerification(string $email, string $contactName, string $token): bool
+{
+    $baseUrl = rtrim(env('FRONTEND_URL', 'http://localhost:5173'), '/');
+    $link = $baseUrl . '/verify-employer-email?token=' . urlencode($token);
+
+    $safeName = htmlspecialchars($contactName, ENT_QUOTES, 'UTF-8');
+    $safeLink = htmlspecialchars($link, ENT_QUOTES, 'UTF-8');
+
+    $subject = 'Verify your email for your TEKVITO hiring request';
+
+    $body = <<<HTML
+<!DOCTYPE html>
+<html>
+<head><meta charset="UTF-8"></head>
+<body style="font-family:Arial,sans-serif;background:#f4f4f7;padding:30px;">
+  <div style="max-width:560px;margin:auto;background:#fff;padding:35px;border-radius:12px;">
+    <h2 style="color:#111827;">TEKVITO</h2>
+    <h2>Hello {$safeName},</h2>
+    <p>Thank you for contacting TEKVITO about your hiring requirements.</p>
+    <p>Please verify that you own this email address to submit your hiring request.</p>
+    <p style="margin:30px 0;">
+      <a href="{$safeLink}" style="background:#111827;color:#fff;padding:14px 24px;text-decoration:none;border-radius:7px;">
+        Verify email address
+      </a>
+    </p>
+    <p style="font-size:13px;color:#666;">This verification link expires in 30 minutes and can only be used once.</p>
+    <p style="font-size:12px;color:#888;">If you did not submit this request, you can ignore this email.</p>
+  </div>
+</body>
+</html>
+HTML;
+
+    $sent = send_email($email, $subject, $body);
+
+    $dir = __DIR__ . '/../storage/logs';
+    if (!is_dir($dir)) {
+        mkdir($dir, 0777, true);
+    }
+
+    $entry = date('c') . ' | Employer verification | '
+        . $email . ' | ' . ($sent ? 'sent' : 'failed') . PHP_EOL;
+
+    file_put_contents($dir . '/emails.log', $entry, FILE_APPEND);
+
+    return $sent;
+}
+
 }

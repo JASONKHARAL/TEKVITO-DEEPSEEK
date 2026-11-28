@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+﻿import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { myJobs } from '../api/myJobs.js'
 import { updateJobStatus } from '../api/jobs.js'
@@ -30,19 +30,19 @@ export default function MyJobs() {
     } finally { setBusyId(null) }
   }
 
-  if (loading) return <div className="page"><p>Loading…</p></div>
+  if (loading) return <div className="page"><p>Loadingâ€¦</p></div>
 
   return (
     <div className="page">
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
         <h1>My Jobs</h1>
-        <Link to="/jobs/new" className="btn btn-primary">+ Post New Job</Link>
+        <Link to="/my-jobs/new" className="btn btn-primary">+ Post New Job</Link>
       </div>
 
       {error && <p className="error">{error}</p>}
 
       {jobs.length === 0 && (
-        <div className="card"><p>No jobs yet. <Link to="/jobs/new">Create one.</Link></p></div>
+        <div className="card"><p>No jobs yet. <Link to="/my-jobs/new">Create one.</Link></p></div>
       )}
 
       {jobs.length > 0 && (
@@ -63,7 +63,7 @@ export default function MyJobs() {
                     <Link to={`/jobs/${j.id}`}>{j.title}</Link>
                   </td>
                   <td data-label="Category" style={{ padding: 10, color: '#6b7280' }}>
-                    {j.category_name || '—'}
+                    {j.category_name || 'â€”'}
                   </td>
                   <td data-label="Status" style={{ padding: 10 }}>
                     <span className={`status-pill status-${j.status}`}>{j.status.replace('_', ' ')}</span>
@@ -74,12 +74,12 @@ export default function MyJobs() {
                     {j.status === 'published' ? (
                       <button className="btn btn-secondary" disabled={busyId === j.id}
                         onClick={() => changeStatus(j.id, 'closed')}>
-                        {busyId === j.id ? '…' : 'Close'}
+                        {busyId === j.id ? 'â€¦' : 'Close'}
                       </button>
                     ) : (
                       <button className="btn btn-primary" disabled={busyId === j.id}
                         onClick={() => changeStatus(j.id, 'published')}>
-                        {busyId === j.id ? '…' : 'Publish'}
+                        {busyId === j.id ? 'â€¦' : 'Publish'}
                       </button>
                     )}
                   </td>

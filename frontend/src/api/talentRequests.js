@@ -7,3 +7,5 @@ export const updateTalentRequestStatus = (id, status, adminNotes = null) =>
   api.patch(`/admin/talent-requests/${id}/status`, { status, admin_notes: adminNotes })
 export const linkJobToRequest = (id, jobId) =>
   api.post(`/admin/talent-requests/${id}/link-job`, { job_id: jobId })
+export const submitHireRequestForVerification = (payload) =>
+  api.post('/hire-request/verify-email', payload)

@@ -120,22 +120,79 @@ if (!is_array($verification) || ($verification['success'] ?? false) !== true) {
         $userId = User::create($email, $password, $firstName, $lastName);
 
         $rawToken = EmailVerification::issue($userId);
-        EmailService::sendVerification($userId, $email, $firstName, $rawToken);
-        $roles = User::getRoles($userId);
-        $token = JwtService::sign([
-            'sub'   => $userId,
-            'email' => $email,
-            'roles' => $roles,
-        ]);
+
+        EmailService::sendVerification(
+      $userId,
+    $email,
+    $firstName,
+    $rawToken
+);
+
+// Separate token used ONLY to check registration verification status.
+$statusToken = JwtService::sign([
+    'sub' => (int) $userId,
+    'purpose' => 'registration_status',
+], 86400);
 
         json_out([
-            'ok' => true,
-            'requires_verification' => true,
-            'email' => $email,
-            'message' => 'Check your email to verify your account before logging in.',
-        ], 201);
+    'ok' => true,
+    'requires_verification' => true,
+    'email' => $email,
+    'status_token' => $statusToken,
+    'message' => 'Check your email to verify your account before logging in.',
+], 201);
     }
-    
+    public static function registrationStatus(): void
+{
+    $data = read_json();
+
+    $token = trim((string) ($data['status_token'] ?? ''));
+
+    if ($token === '') {
+        json_out([
+            'ok' => false,
+            'error' => 'Missing status token.'
+        ], 422);
+    }
+
+    $payload = JwtService::verify($token);
+
+    if (
+        !$payload ||
+        ($payload['purpose'] ?? '') !== 'registration_status' ||
+        empty($payload['sub']) ||
+        !ctype_digit((string) $payload['sub'])
+    ) {
+        json_out([
+            'ok' => false,
+            'error' => 'Invalid or expired status token.'
+        ], 401);
+    }
+
+    $stmt = db()->prepare(
+        'SELECT email_verified_at
+         FROM users
+         WHERE id = ?
+           AND deleted_at IS NULL
+         LIMIT 1'
+    );
+
+    $stmt->execute([(int) $payload['sub']]);
+
+    $user = $stmt->fetch(PDO::FETCH_ASSOC);
+
+    if (!$user) {
+        json_out([
+            'ok' => false,
+            'error' => 'Account not found.'
+        ], 404);
+    }
+
+    json_out([
+        'ok' => true,
+        'verified' => !empty($user['email_verified_at'])
+    ]);
+}
     public static function forgotPassword(): void
     {
         $data = read_json();
@@ -359,4 +416,92 @@ if (!is_array($verification) || ($verification['success'] ?? false) !== true) {
         $user['permissions'] = User::getPermissions((int) $user['id']);
         json_out(['ok' => true, 'user' => $user]);
     }
+
+public static function changePassword(): void
+{
+    $payload = require_auth();
+    $userId = (int) ($payload['sub'] ?? 0);
+
+    if ($userId <= 0) {
+        json_out([
+            'ok' => false,
+            'error' => 'Invalid authentication.'
+        ], 401);
+    }
+
+    $data = read_json();
+
+    $currentPassword = (string) ($data['current_password'] ?? '');
+    $newPassword = (string) ($data['new_password'] ?? '');
+    $confirmPassword = (string) ($data['confirm_password'] ?? '');
+
+    if ($currentPassword === '' || $newPassword === '' || $confirmPassword === '') {
+        json_out([
+            'ok' => false,
+            'error' => 'All password fields are required.'
+        ], 422);
+    }
+
+    if (strlen($newPassword) < 8) {
+        json_out([
+            'ok' => false,
+            'error' => 'New password must be at least 8 characters.'
+        ], 422);
+    }
+
+    if ($newPassword !== $confirmPassword) {
+        json_out([
+            'ok' => false,
+            'error' => 'New passwords do not match.'
+        ], 422);
+    }
+
+    if ($currentPassword === $newPassword) {
+        json_out([
+            'ok' => false,
+            'error' => 'New password must be different from current password.'
+        ], 422);
+    }
+
+    $pdo = db();
+
+    $stmt = $pdo->prepare(
+        "SELECT password_hash
+         FROM users
+         WHERE id = ?
+           AND deleted_at IS NULL
+         LIMIT 1"
+    );
+
+    $stmt->execute([$userId]);
+    $user = $stmt->fetch(PDO::FETCH_ASSOC);
+
+    if (!$user || !password_verify($currentPassword, $user['password_hash'])) {
+        json_out([
+            'ok' => false,
+            'error' => 'Current password is incorrect.'
+        ], 422);
+    }
+
+    $newHash = password_hash(
+        $newPassword,
+        PASSWORD_BCRYPT,
+        ['cost' => 12]
+    );
+
+    $update = $pdo->prepare(
+        "UPDATE users
+         SET password_hash = ?,
+             updated_at = CURRENT_TIMESTAMP
+         WHERE id = ?"
+    );
+
+    $update->execute([$newHash, $userId]);
+
+    json_out([
+        'ok' => true,
+        'message' => 'Password changed successfully.'
+    ]);
+}
+
 }

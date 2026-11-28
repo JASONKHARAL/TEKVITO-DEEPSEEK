@@ -1,12 +1,15 @@
-import { useState } from 'react'
-import { Link } from 'react-router-dom'
+
+import { useEffect, useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
 import { Turnstile } from '@marsidev/react-turnstile'
 import { useAuth } from '../context/AuthContext.jsx'
+import api from '../api/client.js'
 
 const SITE_KEY = '0x4AAAAAAGS1av2O0W5KzD8q'
 
 export default function Register() {
   const { register } = useAuth()
+  const navigate = useNavigate()
 
   const [form, setForm] = useState({
     email: '',
@@ -19,11 +22,59 @@ export default function Register() {
   const [captchaKey, setCaptchaKey] = useState(0)
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
-  const [success, setSuccess] = useState(false)
+  const [statusToken, setStatusToken] = useState('')
+  const [checking, setChecking] = useState(false)
+  const [checkExpired, setCheckExpired] = useState(false)
 
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value })
   }
+
+  // Check verification status while this registration page is open.
+  useEffect(() => {
+    if (!statusToken) return
+
+    let active = true
+    let timer
+
+    const checkStatus = async () => {
+      try {
+        const res = await api.post('/auth/registration-status', {
+          status_token: statusToken
+        })
+
+        if (!active) return
+
+        if (res.data.verified === true) {
+          navigate('/login', { replace: true })
+          return
+        }
+
+        timer = setTimeout(checkStatus, 3000)
+      } catch (err) {
+        if (!active) return
+
+        const status = err?.response?.status
+
+        if (status === 401 || status === 404) {
+          setCheckExpired(true)
+          setChecking(false)
+          return
+        }
+
+        // Retry temporary network/server errors.
+        timer = setTimeout(checkStatus, 5000)
+      }
+    }
+
+    setChecking(true)
+    checkStatus()
+
+    return () => {
+      active = false
+      clearTimeout(timer)
+    }
+  }, [statusToken, navigate])
 
   const handleSubmit = async (e) => {
     e.preventDefault()
@@ -37,11 +88,17 @@ export default function Register() {
     setLoading(true)
 
     try {
-      await register({
+      const result = await register({
         ...form,
         turnstile_token: captchaToken
       })
-      setSuccess(true)
+
+      if (!result.status_token) {
+        throw new Error('Registration succeeded, but status checking could not start. Please check your email.')
+      }
+
+      setStatusToken(result.status_token)
+      setCheckExpired(false)
     } catch (err) {
       const msg =
         err?.response?.data?.error ||
@@ -56,18 +113,37 @@ export default function Register() {
     }
   }
 
-  if (success) {
+  if (statusToken) {
     return (
       <div className="page">
         <div className="card auth-card" style={{ textAlign: 'center' }}>
           <div style={{ fontSize: 56, marginBottom: 16 }}>📬</div>
+
           <h2>Check your email</h2>
+
           <p>
-            We've sent a verification link to <strong>{form.email}</strong>.
+            We've sent a verification link to{' '}
+            <strong>{form.email}</strong>.
           </p>
+
           <p className="muted" style={{ marginTop: 12 }}>
-            Click the link in the email to verify your account. Then you can log in.
+            Open the email on your phone or another device and click
+            the verification link.
           </p>
+
+          {!checkExpired ? (
+            <p className="muted" style={{ marginTop: 20 }}>
+              {checking
+                ? 'Waiting for email verification... This page will automatically redirect you to login once your email is verified.'
+                : 'Waiting for verification...'}
+            </p>
+          ) : (
+            <p className="muted" style={{ marginTop: 20 }}>
+              Automatic status checking has expired. You can still
+              verify your email using the link we sent.
+            </p>
+          )}
+
           <p className="muted" style={{ fontSize: 13, marginTop: 20 }}>
             Didn't receive it? Check your spam folder, or{' '}
             <Link to="/login">go to login</Link> to request a new one.

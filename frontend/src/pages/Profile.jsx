@@ -3,6 +3,7 @@ import { getProfile, updateProfile } from '../api/candidate.js'
 import ResumeSection from '../components/ResumeSection.jsx'
 import SkillsSection from '../components/SkillsSection.jsx'
 import { useAuth } from '../context/AuthContext.jsx'
+import { Link } from 'react-router-dom'
 
 export default function Profile() {
   const { user } = useAuth()
@@ -57,6 +58,15 @@ export default function Profile() {
           <p className="muted">
             Candidate profiles with resumes and skills are only available to candidate accounts.
           </p>
+          <div className="card" style={{ marginTop: '20px' }}>
+            <h3>Account Security</h3>
+            <p className="muted">
+              Keep your account secure by updating your password regularly.
+            </p>
+            <Link to="/change-password" className="btn btn-primary">
+              Change Password
+            </Link>
+          </div>
         </div>
       </div>
     )
@@ -115,6 +125,16 @@ export default function Profile() {
           {saving ? 'Saving…' : 'Save Profile'}
         </button>
       </form>
+
+      <div className="card" style={{ marginTop: '20px' }}>
+        <h3>Account Security</h3>
+        <p className="muted">
+          Keep your account secure by updating your password regularly.
+        </p>
+        <Link to="/change-password" className="btn btn-primary">
+          Change Password
+        </Link>
+      </div>
 
       {isCandidate && <ResumeSection />}
       {isCandidate && <SkillsSection />}
