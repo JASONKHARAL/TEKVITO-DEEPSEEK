@@ -31,8 +31,14 @@ export default function Navbar() {
         </Link>
 
         {/* Mobile Burger Icon */}
-        <button className="mobile-menu-btn" onClick={() => setMenuOpen(!menuOpen)}>
-          {menuOpen ? '✕' : '☰'}
+        <button
+         type="button"
+         className="mobile-menu-btn"
+         onClick={() => setMenuOpen(!menuOpen)}
+        aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+         aria-expanded={menuOpen}
+       >
+         {menuOpen ? '×' : '☰'}
         </button>
 
         {/* Nav Links (Collapses into dropdown on mobile) */}
