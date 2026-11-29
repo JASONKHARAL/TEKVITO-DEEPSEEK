@@ -6,6 +6,8 @@ declare(strict_types=1);
 
 require __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/../helpers/mailer.php';
+require_once __DIR__ . '/../helpers/rate_limit.php';
+require_once __DIR__ . '/../helpers/email_domain.php';
 require __DIR__ . '/../services/JwtService.php';
 require __DIR__ . '/../models/User.php';
 require __DIR__ . '/../controllers/AuthController.php';
@@ -37,6 +39,7 @@ require __DIR__ . '/../models/EmailVerification.php';
 require __DIR__ . '/../controllers/EmailVerificationController.php';
 require_once __DIR__ . '/../models/EmployerEmailVerification.php';
 require_once __DIR__ . '/../controllers/EmployerEmailVerificationController.php';
+require_once __DIR__ . '/../helpers/email_domain.php';
 
 // ---- CORS ----
 $allowedOrigin = env('CORS_ALLOWED_ORIGIN', 'http://localhost:5173');

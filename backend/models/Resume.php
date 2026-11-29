@@ -100,4 +100,69 @@ final class Resume
         $stmt->execute([':cid' => $candidateId]);
         return (bool) $stmt->fetchColumn();
     }
+        /**
+     * Store a PHP $_FILES['resume'] upload for a candidate.
+     * Returns the new resume row ID.
+     */
+    public static function storeFromUpload(int $candidateId, array $file): int
+    {
+        if (!isset($file['tmp_name']) || !is_uploaded_file($file['tmp_name'])) {
+            throw new RuntimeException('No resume file uploaded');
+        }
+        if ($file['error'] !== UPLOAD_ERR_OK) {
+            throw new RuntimeException('Resume upload error: ' . $file['error']);
+        }
+
+        $maxBytes = 5 * 1024 * 1024; // 5 MB
+        if ($file['size'] > $maxBytes) {
+            throw new RuntimeException('Resume exceeds 5 MB limit');
+        }
+
+        $allowed = [
+            'application/pdf',
+            'application/msword',
+            'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+            'text/plain',
+        ];
+        $mime = function_exists('mime_content_type')
+            ? mime_content_type($file['tmp_name'])
+            : ($file['type'] ?? '');
+        if (!in_array($mime, $allowed, true)) {
+            throw new RuntimeException('Resume must be PDF, DOC, DOCX, or TXT');
+        }
+
+        $original = basename((string) $file['name']);
+        $ext = strtolower(pathinfo($original, PATHINFO_EXTENSION));
+        $stored = bin2hex(random_bytes(16)) . ($ext !== '' ? '.' . $ext : '');
+
+        $uploadDir = __DIR__ . '/../storage/resumes';
+        if (!is_dir($uploadDir)) {
+            mkdir($uploadDir, 0775, true);
+        }
+        $dest = $uploadDir . '/' . $stored;
+
+        if (!move_uploaded_file($file['tmp_name'], $dest)) {
+            throw new RuntimeException('Failed to store resume');
+        }
+
+        $hash = hash_file('sha256', $dest);
+
+        $stmt = db()->prepare(
+            'INSERT INTO candidate_resumes
+             (candidate_id, original_filename, stored_filename, file_path, file_type, file_size_bytes, file_hash, is_primary)
+             VALUES (:cid, :orig, :stored, :path, :type, :size, :hash, :primary)'
+        );
+        $stmt->execute([
+            ':cid'     => $candidateId,
+            ':orig'    => $original,
+            ':stored'  => $stored,
+            ':path'    => $dest,
+            ':type'    => $mime,
+            ':size'    => (int) $file['size'],
+            ':hash'    => $hash,
+            ':primary' => self::hasPrimary($candidateId) ? 0 : 1,
+        ]);
+
+        return (int) db()->lastInsertId();
+    }
 }

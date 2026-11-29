@@ -42,6 +42,7 @@ return [
 
     // ---- Applications ----
     ['POST', '/jobs/{id}/apply',        fn($id) => ApplicationController::apply((int) $id)],
+    ['POST', '/jobs/{id}/apply/guest',  fn($id) => ApplicationController::guestApply((int) $id)],
     ['GET',  '/jobs/{id}/has-applied',  fn($id) => ApplicationController::hasApplied((int) $id)],
     ['GET',  '/applications',           fn() => ApplicationController::index()],
     ['GET',  '/applications/{id}',      fn($id) => ApplicationController::show((int) $id)],

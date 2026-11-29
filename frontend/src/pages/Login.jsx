@@ -22,7 +22,9 @@ export default function Login() {
     setLoading(true)
     try {
       await login(email, password)
-      navigate('/dashboard')
+      const params = new URLSearchParams(window.location.search)
+      const redirect = params.get('redirect')
+      navigate(redirect || '/dashboard')
     } catch (err) {
       const data = err?.response?.data
       if (data?.code === 'EMAIL_NOT_VERIFIED') {
