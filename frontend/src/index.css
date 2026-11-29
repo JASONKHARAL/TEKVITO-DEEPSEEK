@@ -378,31 +378,91 @@ h2 { margin-top: 0; }
   .brand-text { display: block; } /* Keep text next to logo */
   
   /* ---- Mobile Dropdown Menu ---- */
-  .nav-links {
-    display: none; /* Hidden by default */
-    position: absolute;
-    top: 100%;
-    left: 0;
-    right: 0;
-    background: #fff;
-    flex-direction: column;
-    padding: 16px;
-    gap: 4px;
-    border-bottom: 1px solid #e5e7eb;
-    box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1);
-    z-index: 50;
-  }
-  .nav-links.open {
-    display: flex; /* Show when toggled */
-  }
-  .nav-link {
-    padding: 12px 16px;
-    font-size: 16px;
-    border-radius: 8px;
-    width: 100%;
-  }
-  .nav-link.active::after { display: none; } /* Remove underline on mobile */
-  
+  /* ---- Premium Floating Mobile Dropdown ---- */
+.navbar-inner {
+  position: relative;
+}
+
+.nav-links {
+  display: flex;
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  left: auto;
+
+  width: min(300px, calc(100vw - 32px));
+  max-height: calc(100vh - 100px);
+  overflow-y: auto;
+
+  flex-direction: column;
+  align-items: stretch;
+  gap: 5px;
+
+  padding: 14px;
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 16px;
+
+  box-shadow:
+    0 12px 30px rgba(17, 24, 39, 0.12),
+    0 3px 8px rgba(124, 58, 237, 0.06);
+
+  z-index: 1000;
+
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+
+  transform: translateY(-14px) scale(0.97);
+  transform-origin: top right;
+
+  transition:
+    opacity 240ms ease,
+    transform 300ms cubic-bezier(0.16, 1, 0.3, 1),
+    visibility 240ms ease;
+}
+
+.nav-links.open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translateY(0) scale(1);
+}
+
+.nav-links .nav-link {
+  width: 100%;
+  padding: 12px 14px;
+  font-size: 15px;
+  font-weight: 500;
+  border-radius: 10px;
+  text-align: left;
+  transition: background 180ms ease, color 180ms ease;
+}
+
+.nav-links .nav-link:hover {
+  background: #f5f0ff;
+  color: #7c3aed;
+}
+
+.nav-links .nav-link.active {
+  background: #f3e8ff;
+  color: #7c3aed;
+  font-weight: 600;
+}
+
+.nav-link.active::after {
+  display: none;
+}
+
+/* Mobile Authentication Buttons */
+.mobile-auth-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 12px;
+  padding-top: 14px;
+  border-top: 1px solid #eee8f5;
+}
   /* Mobile Auth Buttons */
   .mobile-auth-actions {
     display: flex;
