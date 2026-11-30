@@ -16,6 +16,7 @@ export default function JobDetail() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+  const [publishMessage, setPublishMessage] = useState('')
 
   const [showApply, setShowApply] = useState(false)
   const [coverLetter, setCoverLetter] = useState('')
@@ -34,7 +35,9 @@ export default function JobDetail() {
     setLoading(true)
     getJob(id)
       .then((res) => setJob(res.data.job))
-      .catch((err) => setError(err?.response?.data?.error || 'Job not found'))
+      .catch((err) =>
+        setError(err?.response?.data?.error || 'Job not found')
+      )
       .finally(() => setLoading(false))
   }
 
@@ -90,20 +93,35 @@ export default function JobDetail() {
   const isOwner = user && job && user.id === job.created_by
   const isCandidate = user?.roles?.includes('candidate')
 
+  // Publish / Close without reloading the page
   const togglePublish = async () => {
-    if (!job) return
+    if (!job || busy) return
 
     setBusy(true)
+    setPublishMessage('')
+
+    const newStatus =
+      job.status === 'published' ? 'closed' : 'published'
 
     try {
-      const newStatus =
-        job.status === 'published' ? 'closed' : 'published'
-
       await updateJobStatus(job.id, newStatus)
-      await new Promise((r) => setTimeout(r, 200))
-      load()
+
+      // Update the existing job state without calling load()
+      setJob((currentJob) => ({
+        ...currentJob,
+        status: newStatus,
+      }))
+
+      setPublishMessage(
+        newStatus === 'published'
+          ? 'Job published successfully!'
+          : 'Job closed successfully!'
+      )
     } catch (e) {
-      alert(e?.response?.data?.error || 'Failed')
+      setPublishMessage(
+        e?.response?.data?.error ||
+        'Failed to update job status. Please try again.'
+      )
     } finally {
       setBusy(false)
     }
@@ -160,16 +178,20 @@ export default function JobDetail() {
         </div>
 
         {(job.salary_min || job.salary_max) && (
-  <p
-    className="job-card-salary"
-    style={{ fontSize: 18, marginTop: 16 }}
-  >
-    {job.salary_currency || 'USD'}{' '}
-    {job.salary_min ? Number(job.salary_min).toLocaleString() : '?'}
-    {job.salary_max ? ` – ${Number(job.salary_max).toLocaleString()}` : ''}
-    {job.salary_period === 'hour' ? '/hr' : '/year'}
-  </p>
-)}
+          <p
+            className="job-card-salary"
+            style={{ fontSize: 18, marginTop: 16 }}
+          >
+            {job.salary_currency || 'USD'}{' '}
+            {job.salary_min
+              ? Number(job.salary_min).toLocaleString()
+              : '?'}
+            {job.salary_max
+              ? ` – ${Number(job.salary_max).toLocaleString()}`
+              : ''}
+            {job.salary_period === 'hour' ? '/hr' : '/year'}
+          </p>
+        )}
 
         {/* Application buttons */}
         {job.status === 'published' && (
@@ -239,16 +261,31 @@ export default function JobDetail() {
             </Link>
 
             <button
+              type="button"
               className="btn btn-primary"
               onClick={togglePublish}
               disabled={busy}
             >
               {busy
-                ? '…'
+                ? 'Publishing…'
                 : job.status === 'published'
                   ? 'Unpublish / Close'
                   : 'Publish'}
             </button>
+
+            {publishMessage && (
+              <div
+                className={
+                  publishMessage.includes('successfully')
+                    ? 'success'
+                    : 'error'
+                }
+                style={{ marginTop: 10 }}
+                role="status"
+              >
+                {publishMessage}
+              </div>
+            )}
           </div>
         )}
 
