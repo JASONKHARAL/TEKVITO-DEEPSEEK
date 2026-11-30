@@ -24,10 +24,9 @@ final class Job
         }
 
         if (!empty($filters['q'])) {
-    $where[] = '(j.title LIKE :q_title OR j.description LIKE :q_desc)';
-    $params[':q_title'] = '%' . $filters['q'] . '%';
-    $params[':q_desc']  = '%' . $filters['q'] . '%';
-
+            $where[] = '(j.title LIKE :q_title OR j.description LIKE :q_desc)';
+            $params[':q_title'] = '%' . $filters['q'] . '%';
+            $params[':q_desc']  = '%' . $filters['q'] . '%';
         }
 
         $page = max(1, (int) ($filters['page'] ?? 1));
@@ -42,6 +41,7 @@ final class Job
 
         $sql = "SELECT j.id, j.title, j.slug, j.employment_type, j.workplace_type,
                        j.location, j.country, j.salary_min, j.salary_max, j.salary_currency,
+                       j.salary_period,
                        j.status, j.published_at, j.created_at,
                        c.name AS category_name
                 FROM jobs j
@@ -95,15 +95,19 @@ final class Job
         $slugBase = strtolower(trim(preg_replace('/[^a-z0-9]+/i', '-', $data['title']), '-'));
         $slug = $slugBase . '-' . substr(bin2hex(random_bytes(4)), 0, 8);
 
+        $salaryPeriod = in_array($data['salary_period'] ?? '', ['year', 'hour'], true)
+            ? $data['salary_period']
+            : 'year';
+
         $stmt = db()->prepare(
             'INSERT INTO jobs (
                 category_id, created_by, title, slug, description,
                 responsibilities, requirements, employment_type, workplace_type,
-                location, country, salary_min, salary_max, salary_currency, status
+                location, country, salary_min, salary_max, salary_currency, salary_period, status
              ) VALUES (
                 :category_id, :created_by, :title, :slug, :description,
                 :responsibilities, :requirements, :employment_type, :workplace_type,
-                :location, :country, :salary_min, :salary_max, :salary_currency, :status
+                :location, :country, :salary_min, :salary_max, :salary_currency, :salary_period, :status
              )'
         );
 
@@ -122,6 +126,7 @@ final class Job
             ':salary_min'       => $data['salary_min'] ?? null,
             ':salary_max'       => $data['salary_max'] ?? null,
             ':salary_currency'  => $data['salary_currency'] ?? null,
+            ':salary_period'    => $salaryPeriod,
             ':status'           => $data['status'] ?? 'draft',
         ]);
 
@@ -182,7 +187,6 @@ final class Job
             throw new RuntimeException('Job not found');
         }
 
-        // Snapshot before update — only if currently published
         if ($current['status'] === 'published') {
             self::snapshot($id, $current, $changedBy, 'Edited published job');
         }
@@ -190,7 +194,7 @@ final class Job
         $allowed = [
             'title','description','responsibilities','requirements',
             'employment_type','workplace_type','location','country',
-            'salary_min','salary_max','salary_currency','category_id',
+            'salary_min','salary_max','salary_currency','salary_period','category_id',
             'expires_at',
         ];
 
@@ -198,6 +202,12 @@ final class Job
         $params = [':id' => $id];
         foreach ($allowed as $f) {
             if (array_key_exists($f, $data)) {
+                // validate salary_period
+                if ($f === 'salary_period') {
+                    if (!in_array($data[$f], ['year', 'hour'], true)) {
+                        continue;
+                    }
+                }
                 $set[] = "$f = :$f";
                 $params[":$f"] = $data[$f];
             }
@@ -209,7 +219,6 @@ final class Job
         $sql = 'UPDATE jobs SET ' . implode(', ', $set) . ', updated_at = NOW() WHERE id = :id';
         db()->prepare($sql)->execute($params);
 
-        // Log status history (no status change, just an edit)
         db()->prepare(
             'INSERT INTO job_status_history (job_id, previous_status, new_status, changed_by, notes)
              VALUES (:job, :prev, :new, :by, :notes)'

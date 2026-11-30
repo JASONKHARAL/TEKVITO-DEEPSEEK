@@ -25,10 +25,11 @@ export default function JobCard({ job }) {
 function formatSalary(job) {
   if (!job.salary_min && !job.salary_max) return null
   const currency = job.salary_currency || 'USD'
+  const period = job.salary_period === 'hour' ? '/hr' : '/year'
   const fmt = (n) => new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 }).format(n)
-  if (job.salary_min && job.salary_max) return `${currency} ${fmt(job.salary_min)} – ${fmt(job.salary_max)}`
-  if (job.salary_min) return `${currency} ${fmt(job.salary_min)}+`
-  return `Up to ${currency} ${fmt(job.salary_max)}`
+  if (job.salary_min && job.salary_max) return `${currency} ${fmt(job.salary_min)} – ${fmt(job.salary_max)}${period}`
+  if (job.salary_min) return `${currency} ${fmt(job.salary_min)}+${period}`
+  return `Up to ${currency} ${fmt(job.salary_max)}${period}`
 }
 
 function formatEmploymentType(t) {

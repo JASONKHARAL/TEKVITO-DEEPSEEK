@@ -18,13 +18,14 @@ export default function EditJob() {
         setCategories(cRes.data.categories || [])
         const j = jRes.data.job
         setForm({
-          title: j.title || '', description: j.description || '',
-          responsibilities: j.responsibilities || '', requirements: j.requirements || '',
-          category_id: j.category_id || '', employment_type: j.employment_type || 'full_time',
-          workplace_type: j.workplace_type || 'onsite', location: j.location || '',
-          country: j.country || '', salary_min: j.salary_min || '',
-          salary_max: j.salary_max || '', salary_currency: j.salary_currency || 'USD',
-        })
+  title: j.title || '', description: j.description || '',
+  responsibilities: j.responsibilities || '', requirements: j.requirements || '',
+  category_id: j.category_id || '', employment_type: j.employment_type || 'full_time',
+  workplace_type: j.workplace_type || 'onsite', location: j.location || '',
+  country: j.country || '', salary_min: j.salary_min || '',
+  salary_max: j.salary_max || '', salary_currency: j.salary_currency || 'USD',
+  salary_period: j.salary_period || 'year',
+})
       })
       .catch((e) => setError(e?.response?.data?.error || 'Failed to load'))
       .finally(() => setLoading(false))
@@ -98,10 +99,19 @@ export default function EditJob() {
         </div>
 
         <div className="form-row">
-          <label>Salary min<input type="number" value={form.salary_min} onChange={set('salary_min')} /></label>
-          <label>Salary max<input type="number" value={form.salary_max} onChange={set('salary_max')} /></label>
-          <label>Currency<input value={form.salary_currency} onChange={set('salary_currency')} maxLength={3} /></label>
-        </div>
+  <label>Salary min<input type="number" step="0.01" value={form.salary_min} onChange={set('salary_min')} /></label>
+  <label>Salary max<input type="number" step="0.01" value={form.salary_max} onChange={set('salary_max')} /></label>
+  <label>Currency<input value={form.salary_currency} onChange={set('salary_currency')} maxLength={3} /></label>
+</div>
+
+<div className="form-row">
+  <label>Salary period
+    <select value={form.salary_period} onChange={set('salary_period')}>
+      <option value="year">Per year (annual salary)</option>
+      <option value="hour">Per hour (contract rate)</option>
+    </select>
+  </label>
+</div>
 
         {error && <div className="error">{error}</div>}
         

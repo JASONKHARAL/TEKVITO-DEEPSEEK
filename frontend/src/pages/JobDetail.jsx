@@ -160,14 +160,16 @@ export default function JobDetail() {
         </div>
 
         {(job.salary_min || job.salary_max) && (
-          <p
-            className="job-card-salary"
-            style={{ fontSize: 18, marginTop: 16 }}
-          >
-            {job.salary_currency || 'USD'} {job.salary_min || '?'} –{' '}
-            {job.salary_max || '?'}
-          </p>
-        )}
+  <p
+    className="job-card-salary"
+    style={{ fontSize: 18, marginTop: 16 }}
+  >
+    {job.salary_currency || 'USD'}{' '}
+    {job.salary_min ? Number(job.salary_min).toLocaleString() : '?'}
+    {job.salary_max ? ` – ${Number(job.salary_max).toLocaleString()}` : ''}
+    {job.salary_period === 'hour' ? '/hr' : '/year'}
+  </p>
+)}
 
         {/* Application buttons */}
         {job.status === 'published' && (

@@ -34,6 +34,7 @@ const initialForm = {
   salary_min: '',
   salary_max: '',
   salary_currency: 'USD',
+  salary_period: 'year',
 }
 
 const styles = {
@@ -622,39 +623,54 @@ export default function NewJob() {
               title="Compensation"
               description="Add salary details if they are available."
             >
-              <div className="new-job-grid-three" style={styles.grid3}>
-                <Field label="Minimum salary">
-                  <input
-                    style={styles.input}
-                    type="number"
-                    min="0"
-                    value={form.salary_min}
-                    onChange={set('salary_min')}
-                    placeholder="e.g. 50000"
-                  />
-                </Field>
+              <div className="new-job-grid-two" style={styles.grid2}>
+  <Field label="Minimum salary">
+    <input
+      style={styles.input}
+      type="number"
+      min="0"
+      step="0.01"
+      value={form.salary_min}
+      onChange={set('salary_min')}
+      placeholder={form.salary_period === 'hour' ? 'e.g. 60' : 'e.g. 50000'}
+    />
+  </Field>
 
-                <Field label="Maximum salary">
-                  <input
-                    style={styles.input}
-                    type="number"
-                    min="0"
-                    value={form.salary_max}
-                    onChange={set('salary_max')}
-                    placeholder="e.g. 80000"
-                  />
-                </Field>
+  <Field label="Maximum salary">
+    <input
+      style={styles.input}
+      type="number"
+      min="0"
+      step="0.01"
+      value={form.salary_max}
+      onChange={set('salary_max')}
+      placeholder={form.salary_period === 'hour' ? 'e.g. 75' : 'e.g. 80000'}
+    />
+  </Field>
+</div>
 
-                <Field label="Currency">
-                  <input
-                    style={styles.input}
-                    value={form.salary_currency}
-                    onChange={set('salary_currency')}
-                    placeholder="USD"
-                    maxLength={3}
-                  />
-                </Field>
-              </div>
+<div className="new-job-grid-two" style={styles.grid2}>
+  <Field label="Currency">
+    <input
+      style={styles.input}
+      value={form.salary_currency}
+      onChange={set('salary_currency')}
+      placeholder="USD"
+      maxLength={3}
+    />
+  </Field>
+
+  <Field label="Salary period" hint="Is the salary annual or hourly?">
+    <select
+      style={styles.input}
+      value={form.salary_period}
+      onChange={set('salary_period')}
+    >
+      <option value="year">Per year (annual salary)</option>
+      <option value="hour">Per hour (contract rate)</option>
+    </select>
+  </Field>
+</div>
 
               <p style={styles.hint}>
                 Compensation details can help candidates understand the
